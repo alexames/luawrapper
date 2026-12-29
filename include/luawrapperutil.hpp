@@ -41,46 +41,32 @@ struct luaU_RemoveConstRef {
 //
 
 // clang-format off
-template <typename U> bool luaU_is(lua_State* L, int index);
+template <typename U>
+inline bool luaU_is(lua_State* L, int index) {
+  static_assert(std::is_integral_v<U>, "Provide a luaU_is specialization for this type");
+  return lua_isnumber(L, index);
+}
 template <> inline bool luaU_is<bool>       (lua_State* L, int index) { return lua_isboolean(L, index); }
-template <> inline bool luaU_is<uint8_t>    (lua_State* L, int index) { return lua_isnumber(L, index); }
-template <> inline bool luaU_is<int8_t>     (lua_State* L, int index) { return lua_isnumber(L, index); }
-template <> inline bool luaU_is<uint16_t>   (lua_State* L, int index) { return lua_isnumber(L, index); }
-template <> inline bool luaU_is<int16_t>    (lua_State* L, int index) { return lua_isnumber(L, index); }
-template <> inline bool luaU_is<uint32_t>   (lua_State* L, int index) { return lua_isnumber(L, index); }
-template <> inline bool luaU_is<int32_t>    (lua_State* L, int index) { return lua_isnumber(L, index); }
-template <> inline bool luaU_is<uint64_t>   (lua_State* L, int index) { return lua_isnumber(L, index); }
-template <> inline bool luaU_is<int64_t>    (lua_State* L, int index) { return lua_isnumber(L, index); }
 template <> inline bool luaU_is<float>      (lua_State* L, int index) { return lua_isnumber(L, index);  }
 template <> inline bool luaU_is<double>     (lua_State* L, int index) { return lua_isnumber(L, index);  }
 template <> inline bool luaU_is<const char*>(lua_State* L, int index) { return lua_isstring(L, index);  }
 
 template <typename U>
-U luaU_to(lua_State* L, int index);
+inline U luaU_to(lua_State* L, int index) {
+  static_assert(std::is_integral_v<U>, "Provide a luaU_to specialization for this type");
+  return static_cast<U>(lua_tointeger(L, index));
+}
 template <> inline bool        luaU_to(lua_State* L, int index) { return lua_toboolean(L, index) != 0;                   }
-template <> inline uint8_t     luaU_to(lua_State* L, int index) { return static_cast<uint8_t>(lua_tointeger(L, index));  }
-template <> inline int8_t      luaU_to(lua_State* L, int index) { return static_cast<int8_t>(lua_tointeger(L, index));   }
-template <> inline uint16_t    luaU_to(lua_State* L, int index) { return static_cast<uint16_t>(lua_tointeger(L, index)); }
-template <> inline int16_t     luaU_to(lua_State* L, int index) { return static_cast<int16_t>(lua_tointeger(L, index));  }
-template <> inline uint32_t    luaU_to(lua_State* L, int index) { return static_cast<uint32_t>(lua_tointeger(L, index)); }
-template <> inline int32_t     luaU_to(lua_State* L, int index) { return static_cast<int32_t>(lua_tointeger(L, index));  }
-template <> inline uint64_t    luaU_to(lua_State* L, int index) { return static_cast<uint64_t>(lua_tointeger(L, index)); }
-template <> inline int64_t     luaU_to(lua_State* L, int index) { return static_cast<int64_t>(lua_tointeger(L, index));  }
 template <> inline float       luaU_to(lua_State* L, int index) { return static_cast<float>(lua_tonumber(L, index));     }
 template <> inline double      luaU_to(lua_State* L, int index) { return static_cast<double>(lua_tonumber(L, index));    }
 template <> inline const char* luaU_to(lua_State* L, int index) { return lua_tostring(L, index);                         }
 
 template <typename U>
-U luaU_check(lua_State* L, int index);
+inline U luaU_check(lua_State* L, int index) {
+  static_assert(std::is_integral_v<U>, "Provide a luaU_check specialization for this type");
+  return static_cast<U>(luaL_checkinteger(L, index));
+}
 template <> inline bool        luaU_check(lua_State* L, int index) {  return lua_toboolean(L, index) != 0;                       }
-template <> inline uint8_t     luaU_check(lua_State* L, int index) {  return static_cast<uint8_t>(luaL_checkinteger(L, index));  }
-template <> inline int8_t      luaU_check(lua_State* L, int index) {  return static_cast<int8_t>(luaL_checkinteger(L, index));   }
-template <> inline uint16_t    luaU_check(lua_State* L, int index) {  return static_cast<uint16_t>(luaL_checkinteger(L, index)); }
-template <> inline int16_t     luaU_check(lua_State* L, int index) {  return static_cast<int16_t>(luaL_checkinteger(L, index));  }
-template <> inline uint32_t    luaU_check(lua_State* L, int index) {  return static_cast<uint32_t>(luaL_checkinteger(L, index)); }
-template <> inline int32_t     luaU_check(lua_State* L, int index) {  return static_cast<int32_t>(luaL_checkinteger(L, index));  }
-template <> inline uint64_t    luaU_check(lua_State* L, int index) {  return static_cast<uint64_t>(luaL_checkinteger(L, index)); }
-template <> inline int64_t     luaU_check(lua_State* L, int index) {  return static_cast<int64_t>(luaL_checkinteger(L, index));  }
 template <> inline float       luaU_check(lua_State* L, int index) {  return static_cast<float>(luaL_checknumber(L, index));     }
 template <> inline double      luaU_check(lua_State* L, int index) {  return static_cast<double>(luaL_checknumber(L, index));    }
 template <> inline const char* luaU_check(lua_State* L, int index) {  return luaL_checkstring(L, index);                         }

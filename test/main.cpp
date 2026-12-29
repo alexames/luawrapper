@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <iostream>
 extern "C" {
 #include "lauxlib.h"
@@ -40,6 +41,20 @@ static int testPushLuaInteger(lua_State* L) {
   lua_pop(L, 3);
   if (failures == 0) std::cout << "PASS: luaU_push lua_Integer/long long\n";
   return failures;
+}
+
+// size_t can be unsigned long even when uint32_t and uint64_t are
+// unsigned int and unsigned long long. Exercise both long types on each ABI.
+template <typename T>
+static int testIntegerRoundTrip(lua_State* L, T value) {
+  luaU_push(L, value);
+  const bool ok = luaU_is<T>(L, -1) && luaU_to<T>(L, -1) == value && luaU_check<T>(L, -1) == value;
+  lua_pop(L, 1);
+  if (!ok) {
+    std::cout << "FAIL: integer round-trip for " << value << "\n";
+    return 1;
+  }
+  return 0;
 }
 
 // Counts destructions of the type below, so a collection that did not happen
@@ -141,6 +156,11 @@ int main(int argc, const char* argv[]) {
   luaL_openlibs(L);
   luaopen_BankAccount(L);
   int failures = testPushLuaInteger(L);
+  failures += testIntegerRoundTrip<std::size_t>(L, 42);
+  failures += testIntegerRoundTrip(L, -17L);
+  failures += testIntegerRoundTrip(L, 19UL);
+  failures += testIntegerRoundTrip(L, -23LL);
+  failures += testIntegerRoundTrip(L, 29ULL);
   failures += testHeldObjectIsCollected(L);
   failures += testForeignUserdataIsNotAType(L);
   if (luaL_dofile(L, kTestFile)) std::cout << lua_tostring(L, -1) << std::endl;
